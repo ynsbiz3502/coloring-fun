@@ -1,6 +1,6 @@
 # 🎨🖍️ Color Fun
 
-A magic-marker **coloring game** for **preschoolers (ages 3–5)**. Each page is a black-outline coloring-book drawing of a simple toy; drag the **oversized marker** to color it in — the colors magically reveal underneath as you scribble. When it's mostly colored and you pause, the toy **comes to life, does a little wiggle-dance, and parades off the page**, then a new page loads.
+A magic-marker **coloring game** for **preschoolers (ages 3–5)**. Every page is a **procedurally generated** black-outline coloring-book drawing (robots, flowers, bugs, houses, vehicles, trees, towers, suns — never the same twice); just **move the oversized marker** over the page (no press needed) and the colors magically reveal underneath. When it's mostly colored and you pause, the toy **comes to life, does a little wiggle-dance, and parades off the page**, then a new page loads.
 
 **▶️ Play it here:** https://ynsbiz3502.github.io/coloring-fun/
 
