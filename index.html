@@ -46,9 +46,35 @@
 
   /* marker */
   #marker{ position:absolute; z-index:40; pointer-events:none; left:0; top:0; will-change:transform;
-    filter:drop-shadow(0 6px 5px rgba(0,0,0,.3)); transition:transform .05s; }
-  #marker.draw{ animation:mwiggle .18s ease-in-out infinite; }
-  @keyframes mwiggle{ 0%,100%{ rotate:-4deg } 50%{ rotate:4deg } }
+    filter:drop-shadow(0 6px 5px rgba(0,0,0,.3)); transition:transform .04s linear; }
+  #marker .mk{ transform-origin:50% 92%; animation:mbob 1.8s ease-in-out infinite; }
+  @keyframes mbob{ 0%,100%{ transform:translateY(0) rotate(-2deg);} 50%{ transform:translateY(-6px) rotate(2deg);} }
+  #marker.draw .mk{ animation:mwig .16s ease-in-out infinite; }
+  @keyframes mwig{ 0%,100%{ transform:rotate(-7deg);} 50%{ transform:rotate(7deg);} }
+
+  /* scenery */
+  .sun{ position:absolute; top:4%; right:7%; width:96px; height:96px; border-radius:50%; z-index:0;
+    background:radial-gradient(circle at 40% 40%,#fff3a0,#ffd23b 65%,#ffb703); box-shadow:0 0 50px rgba(255,210,60,.6); animation:sunspin 42s linear infinite; }
+  @keyframes sunspin{ to{ transform:rotate(360deg);} }
+  .cloud{ position:absolute; z-index:0; opacity:.9; animation:drift linear infinite; }
+  @keyframes drift{ from{ transform:translateX(-150px);} to{ transform:translateX(112vw);} }
+  .meadow{ position:absolute; left:0; right:0; bottom:0; height:15%; z-index:0;
+    background:linear-gradient(180deg,#c2f0a4,#8fdf72); border-top-left-radius:50% 40px; border-top-right-radius:50% 40px; }
+  .critter{ position:absolute; z-index:3; pointer-events:none; will-change:transform; }
+  .critter span{ display:inline-block; font-size:34px; }
+  .critter.react span{ animation:react .5s ease; } @keyframes react{ 0%,100%{transform:scale(1) rotate(0)} 50%{transform:scale(1.35) rotate(16deg)} }
+  .bird{ animation:fly linear infinite; } @keyframes fly{ from{transform:translateX(-12vw)} 50%{transform:translateX(56vw) translateY(-22px)} to{transform:translateX(120vw)} }
+  .bird span{ animation:flap .4s ease-in-out infinite; } @keyframes flap{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px) scaleY(.85)} }
+  .flutter{ animation:flut linear infinite; } @keyframes flut{ 0%{transform:translate(0,0)} 25%{transform:translate(24vw,-8vh)} 50%{transform:translate(48vw,4vh)} 75%{transform:translate(72vw,-6vh)} 100%{transform:translate(104vw,2vh)} }
+  .flutter span{ animation:wing .25s ease-in-out infinite; } @keyframes wing{ 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(12deg)} }
+  .hopper{ animation:hopx linear infinite; } @keyframes hopx{ from{transform:translateX(-10vw)} to{transform:translateX(114vw)} }
+  .hopper span{ animation:hopy .6s ease-in-out infinite; } @keyframes hopy{ 0%,100%{transform:translateY(0)} 40%{transform:translateY(-24px)} }
+  .egg{ position:absolute; z-index:33; pointer-events:none; filter:drop-shadow(0 4px 4px rgba(0,0,0,.2)); }
+  .splat{ position:absolute; z-index:34; pointer-events:none; border-radius:46% 54% 50% 50% / 55% 48% 52% 45%; opacity:.7; }
+  /* decorative tape on the paper */
+  .tape{ position:absolute; width:60px; height:26px; background:rgba(255,214,120,.72); z-index:4; box-shadow:0 2px 5px rgba(0,0,0,.12); }
+  .tape.tl{ left:-16px; top:-8px; transform:rotate(-24deg);} .tape.tr{ right:-16px; top:-8px; transform:rotate(24deg);}
+  .tape.bl{ left:-16px; bottom:-8px; transform:rotate(22deg);} .tape.br{ right:-16px; bottom:-8px; transform:rotate(-22deg);}
 
   .spark{ position:absolute; z-index:35; pointer-events:none; }
   .confetti{ position:absolute; z-index:41; width:14px; height:20px; border-radius:3px; pointer-events:none; }
@@ -210,19 +236,22 @@
       if(s.speaking||s.pending){ s.cancel(); setTimeout(()=>{try{s.resume();s.speak(u);}catch(e){}},55); } else { try{s.resume();}catch(e){} s.speak(u); } }catch(e){} }
 
   // ---------- marker ----------
-  function markerSVG(){ return `<svg width="92" height="150" viewBox="0 0 92 150">
-    <rect x="30" y="2" width="32" height="16" rx="6" fill="#3a3550"/>
-    <rect x="26" y="14" width="40" height="80" rx="12" fill="#ff5d8f" stroke="#2a2140" stroke-width="4"/>
-    <rect x="26" y="52" width="40" height="10" fill="#ffffff" opacity=".5"/>
-    <polygon points="30,94 62,94 46,142" fill="#ffcf1a" stroke="#2a2140" stroke-width="4" stroke-linejoin="round"/>
-    <circle cx="46" cy="139" r="4.5" fill="#2a2140"/></svg>`; }
-  marker.innerHTML=markerSVG();
-  const TIPX=46, TIPY=139;  // ink point in the marker svg
+  function markerSVG(){ return `<svg width="100" height="158" viewBox="0 0 100 158">
+    <rect x="32" y="2" width="36" height="16" rx="6" fill="#3a3550"/>
+    <rect x="26" y="14" width="48" height="88" rx="15" fill="#ff5d8f" stroke="#2a2140" stroke-width="4"/>
+    <rect x="26" y="60" width="48" height="9" fill="#ffffff" opacity=".45"/>
+    <circle cx="41" cy="40" r="7.5" fill="#fff" stroke="#2a2140" stroke-width="2"/><circle cx="42" cy="41" r="3.2" fill="#2a2140"/>
+    <circle cx="59" cy="40" r="7.5" fill="#fff" stroke="#2a2140" stroke-width="2"/><circle cx="58" cy="41" r="3.2" fill="#2a2140"/>
+    <path d="M42 53 q 8 7 16 0" stroke="#2a2140" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <polygon points="30,102 70,102 50,150" fill="#ffcf1a" stroke="#2a2140" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="50" cy="147" r="5" fill="#2a2140"/></svg>`; }
+  marker.innerHTML='<div class="mk">'+markerSVG()+'</div>';
+  const TIPX=50, TIPY=147;  // ink point in the marker svg
   function placeMarker(x,y){ marker.style.transform=`translate(${x-TIPX}px, ${y-TIPY}px)`; }
 
   // ---------- state ----------
   let started=false, muted=false, transitioning=false, painting=false, lastPt=null, reveal=0, lastPaint=0;
-  let toyIdx=-1, curToy=null, maskAlpha=null, maskTot=0, maskReady=false, progW=100, progH=100, milestones={};
+  let toyIdx=-1, curToy=null, maskAlpha=null, maskTot=0, maskReady=false, progW=100, progH=100, milestones={}, colorData=null;
   let pageScale=1, pageLeft=0, pageTop=0;
   const progCanvas=document.createElement('canvas'), progCtx=progCanvas.getContext('2d');
   let order=[], orderPos=0;
@@ -252,7 +281,7 @@
     progW=100; progH=Math.max(40,Math.round(progW*ph/pw)); progCanvas.width=progW; progCanvas.height=progH;
     const mImg=new Image();
     mImg.onload=()=>{ const off=document.createElement('canvas'); off.width=progW; off.height=progH; const octx=off.getContext('2d');
-      octx.drawImage(mImg,0,0,progW,progH); const d=octx.getImageData(0,0,progW,progH).data; maskAlpha=new Uint8Array(progW*progH); maskTot=0;
+      octx.drawImage(mImg,0,0,progW,progH); const d=octx.getImageData(0,0,progW,progH).data; colorData=d; maskAlpha=new Uint8Array(progW*progH); maskTot=0;
       for(let i=0;i<progW*progH;i++){ maskAlpha[i]=d[i*4+3]; if(maskAlpha[i]>25) maskTot++; } maskReady=true; };
     mImg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(toySVG(curToy,'fill'));
     showPrompt('🖍️ Color the '+curToy.name+'!'); say('Color the '+curToy.name+'!');
@@ -271,11 +300,26 @@
     cctx.beginPath(); cctx.arc(p.x,p.y,R,0,7); cctx.fill();
     lastPt=p; lastPaint=Date.now(); return true;
   }
-  function paintFx(x,y){ if(Math.random()<0.5){ spark(x+rand(-24,24), y+rand(-24,24)); } if(Math.random()<0.28) sparkleChime(); }
-  function spark(x,y){ const s=document.createElement('div'); s.className='spark'; const sz=rand(9,17);
+  function colorAt(x,y){ if(!colorData) return null; const r=cover.getBoundingClientRect();
+    const cx=((x-r.left)/r.width*progW)|0, cy=((y-r.top)/r.height*progH)|0;
+    if(cx<0||cy<0||cx>=progW||cy>=progH) return null;
+    const i=(cy*progW+cx)*4; if(colorData[i+3]<25) return null;
+    return `rgb(${colorData[i]},${colorData[i+1]},${colorData[i+2]})`; }
+  function paintFx(x,y){
+    const col=colorAt(x,y);
+    const n=2+((Math.random()*2)|0);
+    for(let i=0;i<n;i++) spark(x+rand(-28,28), y+rand(-28,28), Math.random()<0.6?col:null);
+    if(col && Math.random()<0.55) splat(x+rand(-16,16), y+rand(-12,12), col);
+    if(Math.random()<0.32) sparkleChime();
+    if(Math.random()<0.12) reactCritters();
+  }
+  function spark(x,y,color){ const s=document.createElement('div'); s.className='spark'; const sz=rand(9,18);
     s.style.width=s.style.height=sz+'px'; s.style.left=x+'px'; s.style.top=y+'px'; s.style.borderRadius=Math.random()<.5?'50%':'3px';
-    s.style.background=pick([RED,BLUE,YEL,GRN,'#ff8fc7','#fff']); s.style.boxShadow='0 0 6px rgba(255,255,255,.7)'; game.appendChild(s);
-    const ang=rand(0,6.28),d=rand(24,70); s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(${Math.cos(ang)*d-20}px,${Math.sin(ang)*d-30}px) scale(0)`,opacity:0}],{duration:rand(500,850),easing:'ease-out'}).onfinish=()=>s.remove(); }
+    s.style.background=color||pick([RED,BLUE,YEL,GRN,'#ff8fc7','#fff']); s.style.boxShadow='0 0 7px rgba(255,255,255,.75)'; game.appendChild(s);
+    const ang=rand(0,6.28),d=rand(26,74); s.animate([{transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1},{transform:`translate(${Math.cos(ang)*d-20}px,${Math.sin(ang)*d-32}px) scale(0) rotate(${rand(-120,120)}deg)`,opacity:0}],{duration:rand(520,900),easing:'ease-out'}).onfinish=()=>s.remove(); }
+  function splat(x,y,color){ const s=document.createElement('div'); s.className='splat'; const sz=rand(20,38);
+    s.style.width=s.style.height=sz+'px'; s.style.left=x+'px'; s.style.top=y+'px'; s.style.background=color; game.appendChild(s);
+    s.animate([{transform:'translate(-50%,-50%) scale(.3) rotate(0)',opacity:.85},{transform:`translate(-50%,-50%) scale(1.15) rotate(${rand(-40,40)}deg)`,opacity:.6,offset:.45},{transform:'translate(-50%,-50%) scale(1.4)',opacity:0}],{duration:rand(520,820),easing:'ease-out'}).onfinish=()=>s.remove(); }
   function confettiBurst(x,y,n){ const cs=[RED,BLUE,YEL,GRN,'#ff5aa7','#ff922b'];
     for(let i=0;i<n;i++){ const c=document.createElement('div'); c.className='confetti'; c.style.left=x+'px'; c.style.top=y+'px'; c.style.background=pick(cs); game.appendChild(c);
       const dx=rand(-150,150),dy=rand(-30,-200),rot=rand(-540,540);
@@ -318,14 +362,52 @@
   setInterval(updateProgress, 300);
   // gentle dopamine cadence: while recently coloring, keep the sparkles/praise going
   setInterval(()=>{ if(started&&!transitioning&&Date.now()-lastPaint<1500){ const r=cover.getBoundingClientRect();
-    spark(r.left+rand(20,r.width-20), r.top+rand(20,r.height-20)); if(Math.random()<0.25) showPraise(pick(PRAISE)); } }, 2600);
+    spark(r.left+rand(20,r.width-20), r.top+rand(20,r.height-20), pick([RED,BLUE,YEL,GRN,'#ff8fc7'])); if(Math.random()<0.25) showPraise(pick(PRAISE)); } }, 2600);
+
+  // ---------- scenery, critters & easter eggs (extra fun) ----------
+  function makeScenery(){
+    const sun=document.createElement('div'); sun.className='sun'; game.appendChild(sun);
+    for(let i=0;i<3;i++){ const c=document.createElement('div'); c.className='cloud'; c.textContent='☁️';
+      c.style.top=rand(3,22)+'%'; c.style.fontSize=rand(46,84)+'px'; c.style.animationDuration=rand(42,70)+'s'; c.style.animationDelay=(-rand(0,50))+'s'; game.appendChild(c); }
+    const m=document.createElement('div'); m.className='meadow'; game.appendChild(m);
+  }
+  const critters=[];
+  function critter(cls,emoji,top,dur,delay){ const d=document.createElement('div'); d.className='critter '+cls;
+    d.style.top=top+'%'; d.style.animationDuration=dur+'s'; d.style.animationDelay=(delay||0)+'s';
+    const s=document.createElement('span'); s.textContent=emoji; d.appendChild(s); game.appendChild(d); critters.push(d); }
+  function makeCritters(){ critter('bird','🐦',9,18,-3); critter('bird','🐤',17,24,-11);
+    critter('flutter','🦋',40,20,-4); critter('flutter','🦋',70,25,-13); critter('flutter','🐝',82,15,-7); critter('hopper','🐰',94,22,-5); }
+  function reactCritters(){ critters.forEach(c=>{ if(Math.random()<0.5){ const s=c.firstChild; s.classList.remove('react'); void s.offsetWidth; s.classList.add('react'); } }); }
+  function makeDecor(){ ['tl','tr','bl','br'].forEach(p=>{ const t=document.createElement('div'); t.className='tape '+p; art.appendChild(t); }); }
+
+  function eggEl(e,sz){ const d=document.createElement('div'); d.className='egg'; d.textContent=e; d.style.fontSize=sz+'px'; game.appendChild(d); return d; }
+  function eggHop(){ const e=eggEl(pick(['🐰','🐱','🐶','🐸','🐥','🐢']),58); e.style.top=(H()*0.5)+'px'; e.style.left='0';
+    const N=6,fr=[]; for(let k=0;k<=N;k++){ const x=-70+(W()+140)*(k/N); fr.push({transform:`translate(${x}px,0)`}); if(k<N) fr.push({transform:`translate(${x+(W()+140)/N/2}px,-44px)`}); }
+    e.animate(fr,{duration:2600,easing:'ease-in-out'}).onfinish=()=>e.remove(); for(let k=0;k<N;k++) tone(520,0.08,'sine',0.1,k*0.43,760); }
+  function eggRainbow(){ const e=eggEl('🌈',82); e.style.left=(W()/2)+'px'; e.style.top=(H()*0.34)+'px';
+    e.animate([{transform:'translate(-50%,-50%) scale(0)',opacity:0},{transform:'translate(-50%,-50%) scale(1.2) rotate(16deg)',opacity:1,offset:.4},{transform:'translate(-50%,-50%) scale(0)',opacity:0}],{duration:1700,easing:'ease-in-out'}).onfinish=()=>e.remove();
+    setTimeout(()=>confettiBurst(W()/2,H()*0.34,20),650); [523,659,784,1047].forEach((f,i)=>tone(f,0.15,'triangle',0.14,i*0.08)); }
+  function eggPeek(){ const fromL=Math.random()<0.5,y=H()*(0.3+Math.random()*0.4); const e=eggEl(pick(['🐵','👀','🐼']),68); e.style.top=y+'px'; e.style.left='0';
+    const sx=fromL?-90:W()+90, mx=fromL?30:W()-118;
+    e.animate([{transform:`translate(${sx}px,0)`},{transform:`translate(${mx}px,0)`,offset:.35},{transform:`translate(${mx}px,-10px)`,offset:.55},{transform:`translate(${sx}px,0)`}],{duration:2000,easing:'ease-in-out'}).onfinish=()=>e.remove();
+    tone(300,0.14,'sine',0.12,0.3,520); }
+  const EGGS=[eggHop,eggRainbow,eggPeek]; let lastEgg=-1, lastEggT=0;
+  function playEgg(){ let i; do{ i=(Math.random()*EGGS.length)|0; }while(EGGS.length>1&&i===lastEgg); lastEgg=i; try{ EGGS[i](); }catch(e){} }
+  setInterval(()=>{ if(started&&!transitioning && Date.now()-lastPaint>6000 && Date.now()-lastEggT>7000){ lastEggT=Date.now(); playEgg(); } }, 2500);
 
   // ---------- pointer / marker ----------
-  function onMove(x,y){ placeMarker(x,y); if(painting && started && !transitioning){ if(erase(x,y)) paintFx(x,y); } }
-  window.addEventListener('pointermove', e=>{ onMove(e.clientX,e.clientY); });
-  window.addEventListener('pointerdown', e=>{ if(!started) return; painting=true; marker.classList.add('draw'); lastPt=null; onMove(e.clientX,e.clientY); });
-  window.addEventListener('pointerup', ()=>{ painting=false; marker.classList.remove('draw'); lastPt=null; });
-  window.addEventListener('pointercancel', ()=>{ painting=false; marker.classList.remove('draw'); lastPt=null; });
+  // No press needed — the magic marker colors wherever it MOVES over the page.
+  let drawTimer=null;
+  function onMove(x,y){
+    placeMarker(x,y);
+    if(started && !transitioning){
+      if(erase(x,y)){ paintFx(x,y); marker.classList.add('draw');
+        clearTimeout(drawTimer); drawTimer=setTimeout(()=>marker.classList.remove('draw'),170); }
+      else lastPt=null;
+    }
+  }
+  window.addEventListener('pointermove', e=>onMove(e.clientX,e.clientY));
+  window.addEventListener('pointerdown', e=>{ if(!started) return; lastPt=null; onMove(e.clientX,e.clientY); });
 
   // ---------- controls ----------
   function startGame(){ initAudio(); if(ctx&&ctx.state==='suspended') ctx.resume(); armSpeech();
@@ -338,6 +420,7 @@
   window.addEventListener('contextmenu', e=>e.preventDefault());
   document.addEventListener('gesturestart', e=>e.preventDefault());
   marker.style.display='none';
+  makeScenery(); makeCritters(); makeDecor();
 })();
 </script>
 </body>
